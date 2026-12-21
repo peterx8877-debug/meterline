@@ -14,6 +14,25 @@ Select **Describe usage** and include the exact model, monthly request count and
 
 ## Verification and scope
 
-Run `node --test test.cjs`. The rate table in cost.js uses [OpenAI pricing](https://developers.openai.com/api/docs/pricing/) for four short-context text models. Recheck rates and the Batch multiplier before using an estimate for budgeting. The tool does not check context eligibility or predict output quality.
+Run `node --test test.cjs`. The rate table in cost.js covers 18 models from six providers. See [pricing sources](PRICING_SOURCES.md) for the rates and assumptions. Recheck rates and the Batch multiplier before using an estimate for budgeting. The tool does not check context eligibility or predict output quality.
 
 See [build log](BUILD.md) for progress and [buyer interview guide](INTERVIEWS.md) for research still needed.
+
+
+## Walkthrough
+
+[Watch the 23-second calculator demo](https://peterx8877-debug.github.io/meterline/media/demo.mp4).
+
+![Workload editor with standard and Batch cost totals](media/overview.png)
+![Review extracted usage before accepting it](media/review.png)
+![Updated estimate after selecting Batch](media/estimate.png)
+
+## Decisions
+
+1. Calculate costs locally so the estimator can work offline.
+2. Ask for usage per workload because a single average hides which requests can wait.
+3. Save only valid drafts so a half-entered number cannot become a saved estimate.
+4. Show an editable preview before applying extracted usage because a plausible token count can still be wrong.
+5. Apply Batch savings only where the catalog supports them to avoid overstating savings.
+
+To deploy, publish the repository root from main using GitHub Pages. Static deployment requires no environment variables. Local Ollama model selection uses OLLAMA_MODEL.

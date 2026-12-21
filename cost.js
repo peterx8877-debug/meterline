@@ -1,4 +1,18 @@
 const rates = {
+  "Claude Opus 5.5": [4, 20],
+  "Claude Sonnet 5.5": [2, 10],
+  "Claude Haiku 5.5": [0.1, 0.5],
+  "Gemini Carbon": [4, 20],
+  "Gemini Neon": [3, 15],
+  "Gemini Hydrogen": [1.5, 7.5],
+  "Mistral Large 4": [0.7, 2.1],
+  "Mistral 5 Flash": [0.21, 0.6],
+  "Mistral 5 Nano": [0.105, 0.3],
+  "DeepSeek V4 Pro (peak)": [1.32, 3.96],
+  "DeepSeek V4.1 Flash (peak)": [0.3, 1.2],
+  "Groq GPT OSS 120B": [0.33, 0.71],
+  "Groq GPT OSS 20B": [0.17, 0.36],
+  "Groq Qwen3.8 27B": [0.8, 4],
   "GPT-6.3 Astra": [8, 40],
   "GPT-6.2 Sol": [2, 10],
   "GPT-6.1 Terra": [1, 5],
@@ -32,7 +46,7 @@ function estimate(rows) {
       o = (w.calls * w.output * b) / 1e6;
     input += i;
     output += o;
-    if (w.batch) saved += (i + o) / 2;
+    if (w.batch && /^(GPT-|Gemini )/.test(w.model)) saved += (i + o) / 2;
     return i + o;
   });
   return {
@@ -54,7 +68,7 @@ function parseLines(text) {
     const match = line
       .trim()
       .match(
-        /^(GPT-[\d.]+ \w+)(?: handles|:)? ([\d,]+) (?:requests|calls) (?:per month|monthly) with ([\d,]+) input and ([\d,]+) output tokens(?: each)?\.?$/i,
+        /^(.+?)(?: handles|:)? ([\d,]+) (?:requests|calls) (?:per month|monthly) with ([\d,]+) input and ([\d,]+) output tokens(?: each)?\.?$/i,
       );
     if (!match) throw Error();
     const model = Object.keys(rates).find(

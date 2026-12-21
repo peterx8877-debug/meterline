@@ -48,3 +48,20 @@ require("node:test")(
     check.throws(() => parseLines(sampleLine.replace("per month", "per day")));
   },
 );
+test("unsupported model cannot collect Batch savings", () =>
+  assert.equal(
+    estimate([{ ...job, model: "DeepSeek V4 Pro (peak)", batch: true }]).saved,
+    0,
+  ));
+test("Gemini Carbon charges verified Batch price once", () =>
+  assert.equal(
+    estimate([{ ...job, model: "Gemini Carbon", batch: true }]).plan,
+    22,
+  ));
+test("non-GPT model survives sentence review", () =>
+  assert.equal(
+    parseLines(sampleLine.replace("GPT-6.2 Sol", "Mistral 5 Nano"))[0].model,
+    "Mistral 5 Nano",
+  ));
+test("unlisted model fails workload validation", () =>
+  assert.equal(valid({ ...job, model: "Unknown" }), false));

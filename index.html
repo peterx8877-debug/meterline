@@ -358,7 +358,7 @@
         <div class="row">With selected Batch jobs <b id="plan"></b></div>
         <div class="row" id="saving"></div>
         <p>
-          Batch halves token costs for selected jobs. Use it only when results
+          Verified Batch rates cover OpenAI and Gemini jobs. Select jobs whose results
           can wait.
         </p>
         <button id="share">Download anonymous report ↓</button>
@@ -371,8 +371,8 @@
     <details>
       <summary>Pricing, assumptions and limits</summary>
       <p>
-        OpenAI short-context text rates in USD per million tokens, checked 21
-        Dec 2026. Batch rates are half the standard rates below. Confirm that
+        Base-context text rates in USD per million tokens, checked 21
+        Dec 2026. Batch savings apply only to supported models. Confirm that
         your requests qualify for short-context pricing.
       </p>
       <table>
@@ -392,7 +392,7 @@
         summing.
       </p>
       <a
-        href="https://developers.openai.com/api/docs/pricing/"
+        href="PRICING_SOURCES.md"
         target="_blank"
         rel="noreferrer"
         >Check provider rates ↗</a
@@ -425,3 +425,4 @@
   <script src="cost.js"></script>
   <script src="app.js"></script>
 </html>
+

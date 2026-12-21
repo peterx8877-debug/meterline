@@ -1,0 +1,11 @@
+# Finding the first 100 users
+
+The first customer to design for is the engineer who owns inference at a seed-stage support software company. That engineer sees the monthly invoice, knows which jobs run overnight, and can change a queue without waiting for procurement. The trigger is a bill that grew faster than ticket volume. They may search for “cost to classify one million tickets” or ask other engineers how to estimate savings before moving a job to Batch.
+
+Start with one worked example. Take a synthetic support workload, publish its token counts and show how to reproduce the estimate from the provider's rate table. Put the calculator beside the math. A reader should be able to disagree with the assumptions, change two fields and show the result to a teammate. Treat a completed estimate with edited inputs as activation. Loading sample data alone tells us little about demand.
+
+In week one, invite ten relevant engineers who have agreed to give feedback. Watch where they hesitate. If people know monthly spend but cannot supply average token counts, improving intake takes priority over broader promotion. Aim for six completed reports and two people willing to share results internally. These are planning targets.
+
+In week two, publish the example as a technical walkthrough in a relevant Show HN thread and a community that permits project posts, such as r/LocalLLaMA for the hosted open-weight comparison. Explain how model quality would be tested before a switch. Budget time to answer calculation questions and correct the example if readers find a mistake. Target thirty additional engineers who complete their own estimate.
+
+In weeks three and four, approach engineering newsletter editors with the reproducible example and a short excerpt. Aim for forty additional activated users. For the remaining twenty, test a channel specific to Meterline's proposed business: invite opted-in routing gateway customers to compare their current allocation with a committed-capacity scenario. That channel depends on access to a gateway customer base. Count distinct activated users once across channels. If acquisition misses the target, use completion and interview evidence to decide whether distribution or missing workload data caused the shortfall.
