@@ -1,5 +1,7 @@
 # Meterline
 
+[Open the live calculator](https://peterx8877-debug.github.io/meterline/). The hosted version uses a browser-only parser. Choose **Describe usage**, then **Use example** and edit the numbers. Use one sentence per line, up to ten workloads. Free-form extraction with Ollama is available locally.
+
 Open [index.html](index.html) in Chrome. Select **Clear samples** before entering your own numbers, or edit the two examples. Count all billed output tokens. Check **Can run as Batch** only for jobs that can wait. The standard and proposed monthly costs update as you type.
 
 Valid drafts save in browser storage on this device. File URLs and localhost have separate storage. Avoid confidential names on shared devices. Download the text report to share the cost totals without workload identifiers. The totals themselves can still be sensitive.

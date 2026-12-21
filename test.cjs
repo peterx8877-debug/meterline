@@ -35,3 +35,16 @@ test("reject invalid fields", () => {
 });
 test("keep subcent precision", () =>
   assert.equal(estimate([{ ...job, calls: 1, output: 0 }]).total, 0.000002));
+const { parseLines } = require("./cost.js");
+const sampleLine =
+  "GPT-6.2 Sol handles 20,000 requests per month with 900 input and 150 output tokens each.";
+require("node:test")(
+  "parse offline descriptions without guessing missing values",
+  () => {
+    const check = require("node:assert/strict");
+    check.equal(parseLines(sampleLine + "\n" + sampleLine).length, 2);
+    check.equal(parseLines(sampleLine)[0].calls, 20000);
+    check.throws(() => parseLines(sampleLine.replace("20,000", "20,00")));
+    check.throws(() => parseLines(sampleLine.replace("per month", "per day")));
+  },
+);

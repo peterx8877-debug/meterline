@@ -44,4 +44,37 @@ function estimate(rows) {
     plan: input + output - saved,
   };
 }
-if (typeof module !== "undefined") module.exports = { valid, estimate, rates };
+function parseLines(text) {
+  const lines = text
+    .trim()
+    .split(/\r?\n/)
+    .filter((s) => s.trim());
+  if (!lines.length || lines.length > 10) throw Error();
+  return lines.map((line, i) => {
+    const match = line
+      .trim()
+      .match(
+        /^(GPT-[\d.]+ \w+)(?: handles|:)? ([\d,]+) (?:requests|calls) (?:per month|monthly) with ([\d,]+) input and ([\d,]+) output tokens(?: each)?\.?$/i,
+      );
+    if (!match) throw Error();
+    const model = Object.keys(rates).find(
+      (m) => m.toLowerCase() === match[1].toLowerCase(),
+    );
+    const [calls, input, output] = match.slice(2).map((n) => {
+      if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(n)) throw Error();
+      return Number(n.replaceAll(",", ""));
+    });
+    const row = {
+      name: "Workload " + (i + 1),
+      model,
+      calls,
+      input,
+      output,
+      batch: false,
+    };
+    if (!valid(row)) throw Error();
+    return row;
+  });
+}
+if (typeof module !== "undefined")
+  module.exports = { valid, estimate, rates, parseLines };

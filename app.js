@@ -179,6 +179,18 @@ $("share").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 };
 let pending = [];
+const useServer = location.origin === "http://127.0.0.1:4173";
+if (!useServer) {
+  $("note").textContent =
+    "Use the example format, one workload per line. Parsed here in your browser.";
+  const example = document.createElement("button");
+  example.textContent = "Use example";
+  example.onclick = () => {
+    clearPreview();
+    $("promptBox").value = $("promptBox").placeholder;
+  };
+  $("promptBox").after(example);
+}
 $("describe").onclick = () => $("modal").showModal();
 $("closeBtn").onclick = () => $("modal").close();
 function clearPreview() {
@@ -189,21 +201,25 @@ function clearPreview() {
 $("promptBox").oninput = clearPreview;
 $("parse").onclick = async () => {
   clearPreview();
-  if (!/^https?:$/.test(location.protocol)) {
-    $("note").textContent =
-      "Start server.cjs with Node and open http://127.0.0.1:4173 to use Ollama. You can enter workloads manually now.";
-    return;
-  }
   $("parse").disabled = $("promptBox").disabled = true;
-  $("note").textContent = "Reading with Ollama…";
+  $("note").textContent = useServer ? "Reading with Ollama…" : "Reading…";
   try {
-    const res = await fetch("/parse", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: $("promptBox").value }),
-    });
-    const data = await res.json();
-    if (!res.ok || !Array.isArray(data) || !data.length || !data.every(valid))
+    const res = useServer
+      ? await fetch("/parse", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: $("promptBox").value }),
+        })
+      : null;
+    const data = useServer
+      ? await res.json()
+      : parseLines($("promptBox").value);
+    if (
+      res?.ok === false ||
+      !Array.isArray(data) ||
+      !data.length ||
+      !data.every(valid)
+    )
       throw Error();
     pending = data;
     $("note").textContent =
@@ -217,8 +233,9 @@ $("parse").onclick = async () => {
     );
     $("confirmBtn").hidden = $("confirmBtn").disabled = false;
   } catch {
-    $("note").textContent =
-      "Could not extract complete workloads. Check Ollama and your description, or close this window to enter values manually.";
+    $("note").textContent = !useServer
+      ? "Use the example format with whole numbers and a listed model, one job per line."
+      : "Could not extract complete workloads. Check Ollama and your description, or close this window to enter values manually.";
   } finally {
     $("parse").disabled = $("promptBox").disabled = false;
   }
