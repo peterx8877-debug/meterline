@@ -251,6 +251,6 @@ $("confirmBtn").onclick = () => {
 };
 for (const [m, [a, b]] of Object.entries(rates)) {
   const tr = $("prices").insertRow();
-  for (const v of [m, money(a), money(b)]) tr.insertCell().textContent = v;
+  for (const v of [m, "$" + a, "$" + b]) tr.insertCell().textContent = v;
 }
 render();
