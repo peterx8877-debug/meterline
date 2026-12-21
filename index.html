@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Meterline · LLM cost planner</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f6f1;
+      color: #182e27;
+      font:
+        15px/1.5 "Segoe UI",
+        sans-serif;
+    }
+    header {
+      border-bottom: 1px solid #dcded7;
+      background: white;
+    }
+    nav,
+    main {
+      width: min(1120px, 92%);
+      margin: auto;
+    }
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    nav {
+      height: 74px;
+    }
+    strong {
+      font-size: 23px;
+      letter-spacing: -1px;
+    }
+    strong:before {
+      content: "";
+      display: inline-block;
+      background: linear-gradient(
+        90deg,
+        #1b624f 24%,
+        transparent 24% 38%,
+        #309e76 38% 62%,
+        transparent 62% 76%,
+        #8fc742 76%
+      );
+      width: 26px;
+      height: 24px;
+      vertical-align: -3px;
+      margin-right: 10px;
+      transform: skew(-14deg);
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #d2dad4;
+      background: white;
+      border-radius: 9px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    button:hover {
+      filter: brightness(0.94);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    h1 {
+      font-size: clamp(33px, 4vw, 51px);
+      line-height: 1.1;
+      letter-spacing: -2px;
+      margin: 10px 0;
+    }
+    p {
+      margin: 6px 0 18px;
+      color: #52655f;
+    }
+    main {
+      padding: 42px 0;
+    }
+    small,
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .tag {
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: #22745b;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 26px;
+      margin-top: 30px;
+    }
+    article,
+    aside,
+    dialog,
+    details {
+      border-radius: 18px;
+      background: white;
+      border: 1px solid #dce2db;
+      padding: 22px;
+    }
+    article {
+      margin: 14px 0;
+    }
+    h2 {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: -0.6px;
+    }
+    input,
+    select,
+    textarea {
+      width: 100%;
+      font-size: 16px;
+      font-weight: 500;
+      margin-top: 5px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .name {
+      width: 50%;
+      font-weight: 650;
+      border: 0;
+      border-bottom: 1px solid #dae4dc;
+      border-radius: 0;
+      padding-left: 0;
+      margin: 0;
+    }
+    .model {
+      width: 38%;
+      margin: 0;
+      font-size: 14px;
+    }
+    .delete {
+      border: 0;
+      font-size: 22px;
+      padding: 4px 8px;
+    }
+    .check {
+      font-weight: 500;
+    }
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      vertical-align: -3px;
+      accent-color: #196449;
+      margin-right: 6px;
+    }
+    aside {
+      align-self: start;
+      background: #103d33;
+      color: white;
+      padding: 28px;
+      border: none;
+      position: sticky;
+      top: 16px;
+    }
+    aside .tag {
+      color: #b4e7d4;
+    }
+    #total {
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 600;
+      letter-spacing: -2px;
+      overflow-wrap: anywhere;
+    }
+    .bar {
+      display: flex;
+      background: #659c91;
+      height: 12px;
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 14px 0 18px;
+    }
+    #portion {
+      background: #caf280;
+    }
+    .dot:before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: #caf280;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    .blue:before {
+      background: #659c91;
+    }
+    aside .row {
+      margin: 10px 0;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #467064;
+      margin: 23px 0;
+    }
+    aside p {
+      color: #c7ddd7;
+      font-size: 14px;
+    }
+    aside button,
+    .primary {
+      background: #cdf48c;
+      color: #123d2e;
+      border: none;
+      width: 100%;
+      padding: 14px;
+    }
+    #saving {
+      color: #caf280;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    details {
+      margin-top: 22px;
+    }
+    details p {
+      font-size: 14px;
+    }
+    a {
+      color: #23634f;
+    }
+    dialog {
+      width: min(500px, 94%);
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #0a2a2499;
+    }
+    textarea {
+      height: 115px;
+    }
+    #add {
+      width: 100%;
+      border-style: dashed;
+      background: transparent;
+    }
+    #status {
+      color: #52655f;
+    }
+    #error {
+      color: #a62d22;
+    }
+    .money {
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      text-align: left;
+      padding: 5px 15px 5px 0;
+    }
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 26px 0;
+      }
+      aside {
+        position: static;
+      }
+      article {
+        padding: 15px;
+      }
+      .fields {
+        gap: 7px;
+      }
+      input,
+      select {
+        padding: 9px 5px;
+      }
+      .model {
+        width: 46%;
+      }
+      .row {
+        flex-wrap: wrap;
+      }
+      article .row:first-child {
+        flex-wrap: nowrap;
+      }
+      .fields label {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+      }
+      #status {
+        font-size: 11px;
+      }
+    }
+  </style>
+  <header>
+    <nav><strong>Meterline</strong><small id="status"></small></nav>
+  </header>
+  <main>
+    <div class="tag">LLM cost planner</div>
+    <h1>Estimate your monthly spend</h1>
+    <p>
+      Adjust the sample workloads or enter your own usage. Compare standard
+      pricing with Batch.
+    </p>
+    <div class="layout">
+      <section>
+        <div class="row">
+          <h2>Workloads</h2>
+          <button id="fresh">Clear samples</button
+          ><button style="margin-left: auto" id="describe">
+            ✧ Describe usage
+          </button>
+        </div>
+        <div id="lines"></div>
+        <button id="add">＋ Add workload</button>
+        <p id="error" role="alert"></p>
+      </section>
+      <aside aria-live="polite">
+        <div class="tag">Standard · USD / month</div>
+        <div class="money" id="total"></div>
+        <div class="bar"><div id="portion"></div></div>
+        <div class="row">
+          <span class="dot">Input tokens</span><b id="inCost"></b>
+        </div>
+        <div class="row">
+          <span class="dot blue">Output tokens</span><b id="outCost"></b>
+        </div>
+        <hr />
+        <div class="row">With selected Batch jobs <b id="plan"></b></div>
+        <div class="row" id="saving"></div>
+        <p>
+          Batch halves token costs for selected jobs. Use it only when results
+          can wait.
+        </p>
+        <button id="share">Download anonymous report ↓</button>
+        <p style="margin: 12px 0 0; font-size: 12px">
+          Includes totals only. Names, descriptions and usage details stay out
+          of the file.
+        </p>
+      </aside>
+    </div>
+    <details>
+      <summary>Pricing, assumptions and limits</summary>
+      <p>
+        OpenAI short-context text rates in USD per million tokens, checked 21
+        Dec 2026. Batch rates are half the standard rates below. Confirm that
+        your requests qualify for short-context pricing.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Input</th>
+            <th>Output</th>
+          </tr>
+        </thead>
+        <tbody id="prices"></tbody>
+      </table>
+      <p>
+        Monthly requests × (average input tokens × input rate + average billed
+        output tokens × output rate) ÷ 1,000,000. Excludes cache discounts,
+        tools, long context, regional premiums and taxes. Totals round after
+        summing.
+      </p>
+      <a
+        href="https://developers.openai.com/api/docs/pricing/"
+        target="_blank"
+        rel="noreferrer"
+        >Check provider rates ↗</a
+      >
+    </details>
+  </main>
+  <dialog id="modal">
+    <div class="row">
+      <h2>Describe usage</h2>
+      <button id="closeBtn">Close</button>
+    </div>
+    <p>
+      Include a model, monthly request count and average input and output
+      tokens. Review the extracted values before adding them.
+    </p>
+    <label
+      >Workload description<textarea
+        maxlength="2000"
+        id="promptBox"
+        placeholder="GPT-6.2 Sol handles 20000 requests per month with 900 input and 150 output tokens each."
+      ></textarea>
+    </label>
+    <p id="note">
+      Requires the local server and Ollama. Omit private information.
+    </p>
+    <button id="parse" class="primary">Preview workloads</button>
+    <div id="preview"></div>
+    <button id="confirmBtn" hidden>Add reviewed workloads</button>
+  </dialog>
+  <script src="cost.js"></script>
+  <script src="app.js"></script>
+</html>

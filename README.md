@@ -1,0 +1,17 @@
+# Meterline
+
+Open [index.html](index.html) in Chrome. Select **Clear samples** before entering your own numbers, or edit the two examples. Count all billed output tokens. Check **Can run as Batch** only for jobs that can wait. The standard and proposed monthly costs update as you type.
+
+Valid drafts save in browser storage on this device. File URLs and localhost have separate storage. Avoid confidential names on shared devices. Download the text report to share the cost totals without workload identifiers. The totals themselves can still be sensitive.
+
+## Optional plain English input
+
+With Node 22+ and Ollama running locally with qwen2.5:3b installed, run `node server.cjs` from this directory and open [Meterline](http://127.0.0.1:4173). To use another installed structured-output model, set OLLAMA_MODEL before launch. No paid API key is needed.
+
+Select **Describe usage** and include the exact model, monthly request count and average input and output tokens per request. The local server sends the description to Ollama on loopback. Review all values before accepting. Validation checks structure and ranges, and cannot establish whether the model understood your meaning. Batch starts unchecked. Manual mode works independently.
+
+## Verification and scope
+
+Run `node --test test.cjs`. The rate table in cost.js uses [OpenAI pricing](https://developers.openai.com/api/docs/pricing/) for four short-context text models. Recheck rates and the Batch multiplier before using an estimate for budgeting. The tool does not check context eligibility or predict output quality.
+
+See [build log](BUILD.md) for progress and [buyer interview guide](INTERVIEWS.md) for research still needed.
