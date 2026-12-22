@@ -11,5 +11,8 @@ jobs:
         with:
           node-version: 22
       - run: node --check app.js && node --check server.cjs && node --check cost.js
-      - run: node --test test.cjs
+      - run: npm ci
+      - run: npm test
 
+      - run: npm run lint
+      - run: npm run typecheck

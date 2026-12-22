@@ -1,0 +1,1 @@
+module.exports=[{files:["*.js","*.cjs"],rules:{"no-unreachable":"error","no-duplicate-case":"error","no-dupe-keys":"error","no-constant-binary-expression":"error","no-self-assign":"error","valid-typeof":"error"}}];

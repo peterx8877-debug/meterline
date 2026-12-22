@@ -23,3 +23,5 @@
 **Stuck on:** No buyer has volunteered yet. Hosted inference, database provisioning and a verified email sender remain open.
 
 **Tomorrow:** Test the hosted intake and report backend where service access is available, and check for volunteer replies.
+
+Also implemented a PostgreSQL-backed service with public report pages, PNG preview cards, daily quotas, hosted AI intake and transactional email. Tested its HTTP and database flows locally with provider responses simulated. Hosting authentication and verified sender setup remain outstanding.

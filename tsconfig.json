@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "cost.js"
+  ]
+}

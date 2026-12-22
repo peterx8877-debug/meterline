@@ -40,3 +40,7 @@ To deploy, publish the repository root from main using GitHub Pages. Static depl
 ## Report links and optimization scenarios
 
 Expand the task and quality options inside a workload to model routing, delayed work, repeated cache hits or a capacity commitment. The optimization section prices the resulting monthly spend and attributes each saving in order. The upper summary isolates Batch for the current models. Create a shareable link to reproduce the scenario. The URL fragment contains model names, quantities and scenario settings. Custom workload names and free text are excluded. Anyone with the link can inspect the included usage figures.
+
+## Full-service deployment
+
+See [hosting instructions](HOSTING.md) for PostgreSQL storage, server-generated social cards, transactional email and model-assisted intake. The public GitHub Pages demo uses the browser-only path. Run `npm ci`, `npm run lint`, `npm run typecheck` and `npm test` to reproduce CI.

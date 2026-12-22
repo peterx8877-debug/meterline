@@ -1,0 +1,38 @@
+{
+  "name": "meterline",
+  "version": "1.0.0",
+  "description": "LLM workload cost estimator and savings planner",
+  "main": "app.js",
+  "scripts": {
+    "test": "node --test test.cjs hosted.test.cjs",
+    "start": "node hosted.cjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --project tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/peterx8877-debug/meterline.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/peterx8877-debug/meterline/issues"
+  },
+  "homepage": "https://github.com/peterx8877-debug/meterline#readme",
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

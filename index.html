@@ -394,6 +394,17 @@
           Batch choices.
           <input id="reportLink" readonly />
         </label>
+        <form id="mailForm" hidden>
+          <label
+            >Email a copy of this report<input
+              type="email"
+              maxlength="254"
+              required
+              id="reportEmail"
+              autocomplete="email" /></label
+          ><button>Send report</button>
+          <p role="status" id="mailStatus"></p>
+        </form>
       </aside>
     </div>
     <details open>

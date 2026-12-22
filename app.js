@@ -1,4 +1,6 @@
 const $ = (id) => document.getElementById(id);
+const hosted = document.documentElement.dataset.hosted === "1";
+let reportId;
 const money = (n) =>
   n > 0 && n < 0.005
     ? "<$0.01"
@@ -47,6 +49,8 @@ function calculate() {
   $("share").disabled = !ok;
   $("makeLink").disabled = !ok;
   $("reportLinkBox").hidden = true;
+  $("mailForm").hidden = true;
+  reportId = undefined;
   $("error").textContent = ok
     ? ""
     : "Enter a name, 1–1 billion monthly requests, 1–1 million input tokens and 0–1 million output tokens. Use whole numbers.";
@@ -282,7 +286,7 @@ $("fresh").onclick = () => {
   render();
   $("lines").querySelector("input").select();
 };
-$("makeLink").onclick = () => {
+$("makeLink").onclick = async () => {
   const fragment = encodeReport(rows);
   if (fragment.length > 32000) {
     $("error").textContent =
@@ -291,8 +295,46 @@ $("makeLink").onclick = () => {
   }
   $("reportLink").value =
     "https://peterx8877-debug.github.io/meterline/#v1=" + fragment;
+  if (hosted) {
+    try {
+      const response = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fragment }),
+      });
+      if (!response.ok) throw Error();
+      const report = await response.json();
+      if (!rows.every(valid) || fragment !== encodeReport(rows)) return;
+      reportId = report.id;
+      $("reportLink").value = report.url;
+      $("mailForm").hidden = false;
+    } catch {
+      $("error").textContent =
+        "Report storage is unavailable. You can still copy the browser-based link.";
+    }
+  }
   $("reportLinkBox").hidden = false;
   $("reportLink").select();
+};
+$("mailForm").onsubmit = async (event) => {
+  event.preventDefault();
+  const button = $("mailForm").querySelector("button");
+  button.disabled = true;
+  try {
+    const response = await fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: reportId, email: $("reportEmail").value }),
+    });
+    $("mailStatus").textContent = response.ok
+      ? "Email accepted for delivery."
+      : "Email unavailable. Copy your report link above.";
+  } catch {
+    $("mailStatus").textContent =
+      "Email unavailable. Copy your report link above.";
+  } finally {
+    button.disabled = false;
+  }
 };
 $("share").onclick = () => {
   const r = estimate(rows);
@@ -314,7 +356,10 @@ $("share").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 };
 let pending = [];
-const useServer = location.origin === "http://127.0.0.1:4173";
+const useServer = hosted || location.origin === "http://127.0.0.1:4173";
+if (hosted)
+  $("note").textContent =
+    "Groq processes the description to suggest workload values. Omit personal or confidential details. Review all quantities before adding them.";
 if (!useServer) {
   $("note").textContent =
     "Use the example format, one workload per line. Parsed here in your browser.";
@@ -337,7 +382,7 @@ $("promptBox").oninput = clearPreview;
 $("parse").onclick = async () => {
   clearPreview();
   $("parse").disabled = $("promptBox").disabled = true;
-  $("note").textContent = useServer ? "Reading with Ollama…" : "Reading…";
+  $("note").textContent = "Reading your description…";
   try {
     const res = useServer
       ? await fetch("/parse", {
