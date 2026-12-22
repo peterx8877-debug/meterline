@@ -338,16 +338,20 @@ $("mailForm").onsubmit = async (event) => {
 };
 $("share").onclick = () => {
   const r = estimate(rows);
+  const optimized = rows.reduce((total, workload) => total + compareLine(workload).final, 0);
   const report = [
     "Meterline | Monthly estimate (USD)",
     "Standard: " + money(r.total),
     "Input: " + money(r.input),
     "Output: " + money(r.output),
     "With selected Batch jobs: " + money(r.plan),
-    "Potential savings: " + money(r.saved),
+    "Batch-only monthly savings: " + money(r.saved),
+    "Optimized scenario per month: " + money(optimized),
+    "Scenario monthly savings: " + money(r.total - optimized),
+    "Scenario annual savings: " + money(12 * (r.total - optimized)),
     "",
-    "Short-context text pricing, 21 Dec 2026. Batch assumes 50% off eligible jobs. Excludes caching, tools, regional premiums and taxes.",
-    "https://developers.openai.com/api/docs/pricing/",
+    "Pricing checked 21 Dec 2026. The optimized scenario uses the selected quality, routing, Batch, cache-hit and commitment assumptions. It excludes tools, cache-write and storage fees, regional premiums and taxes.",
+    "https://github.com/peterx8877-debug/meterline/blob/main/PRICING_SOURCES.md",
   ].join("\n");
   const a = document.createElement("a");
   a.download = "meterline-estimate.txt";
