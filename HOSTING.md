@@ -1,5 +1,9 @@
 # Hosted service
 
+## Railway deployment
+
+Deploy the root of this repository as a web service using the included Dockerfile. Add a PostgreSQL service to the same Railway project and reference its private DATABASE_URL from the web service. Generate a public domain for the web service. Meterline uses RAILWAY_PUBLIC_DOMAIN automatically, or PUBLIC_ORIGIN for a custom domain. Set the deployment health check to `/health`; it checks database connectivity. Configure the AI and email credentials as private service variables. Verify the public health endpoint, then create a report and open its link in a fresh browser session.
+
 Run Node 22 or later and provision PostgreSQL with persistent storage. From the repository root run `npm ci`, set the variables below in the host's secret settings, then run `npm start`. Serve this process over HTTPS. Use a dedicated deployment origin. GitHub Pages remains the static edition.
 
 | Setting | Purpose |

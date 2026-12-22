@@ -21,8 +21,12 @@ const systemPrompt =
   Object.keys(rates).join(", ");
 function createApp(db, config, send = fetch) {
   const app = express(),
-    base = new URL(config.PUBLIC_ORIGIN).origin;
+    base = new URL(config.PUBLIC_ORIGIN || ("https://" + (config.RAILWAY_PUBLIC_DOMAIN || ""))).origin;
   app.disable("x-powered-by");
+  app.get("/health", async (_req, res) => {
+    await db.query("SELECT 1");
+    res.set("Cache-Control", "no-store").sendStatus(200);
+  });
   if (config.TRUST_PROXY_HOPS)
     app.set("trust proxy", Number(config.TRUST_PROXY_HOPS));
   app.use(express.json({ limit: "40kb" }));
