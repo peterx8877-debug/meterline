@@ -36,3 +36,7 @@ See [build log](BUILD.md) for progress and [buyer interview guide](INTERVIEWS.md
 5. Apply Batch savings only where the catalog supports them to avoid overstating savings.
 
 To deploy, publish the repository root from main using GitHub Pages. Static deployment requires no environment variables. Local Ollama model selection uses OLLAMA_MODEL.
+
+## Report links and optimization scenarios
+
+Expand the task and quality options inside a workload to model routing, delayed work, repeated cache hits or a capacity commitment. The optimization section prices the resulting monthly spend and attributes each saving in order. The upper summary isolates Batch for the current models. Create a shareable link to reproduce the scenario. The URL fragment contains model names, quantities and scenario settings. Custom workload names and free text are excluded. Anyone with the link can inspect the included usage figures.

@@ -65,3 +65,51 @@ test("non-GPT model survives sentence review", () =>
   ));
 test("unlisted model fails workload validation", () =>
   assert.equal(valid({ ...job, model: "Unknown" }), false));
+
+test("report links retain numeric choices and discard all free text", () => {
+  const { encodeReport, decodeReport } = require("./cost.js");
+  const row = { ...job, name: "Confidential", email: "Private", batch: true };
+  const fragment = encodeReport([row]);
+  assert(!decodeURIComponent(fragment).includes("Confidential"));
+  assert(!decodeURIComponent(fragment).includes("Private"));
+  assert.equal(estimate(decodeReport(fragment)).plan, estimate([row]).plan);
+  assert.throws(() => decodeReport("%"));
+  assert.throws(() => decodeReport("[]"));
+  assert.throws(() =>
+    decodeReport(
+      encodeURIComponent(JSON.stringify([["bogus", 1, 1, 1, true]])),
+    ),
+  );
+});
+test("non-overlapping discount attribution reconciles to final cost", () => {
+  const { compareLine } = require("./cost.js");
+  const result = compareLine({
+    ...job,
+    model: "Gemini Hydrogen",
+    cache: 100,
+    delay: 50,
+    easy: 0,
+    commit: true,
+  });
+  assert.equal(result.changes.Batch, 4.125);
+  assert.equal(result.changes["Cache hits"], 0.7125);
+  assert(
+    Math.abs(
+      result.final +
+        Object.values(result.changes).reduce((a, b) => a + b, 0) -
+        result.initial,
+    ) < 1e-9,
+  );
+});
+test("fully batched requests earn no second cache discount", () => {
+  const { compareLine } = require("./cost.js");
+  const result = compareLine({
+    ...job,
+    model: "Gemini Hydrogen",
+    cache: 100,
+    delay: 100,
+    commit: true,
+  });
+  assert.equal(result.changes["Cache hits"], 0);
+  assert.equal(result.final, 6.6);
+});

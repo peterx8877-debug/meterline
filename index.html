@@ -320,6 +320,27 @@
         font-size: 11px;
       }
     }
+    [hidden] {
+      display: none !important;
+    }
+    .scenario {
+      margin: 14px 0;
+      padding: 12px;
+    }
+    .scenario label {
+      display: block;
+      margin: 8px 0;
+    }
+    .lever {
+      display: grid;
+      grid-template-columns: 8em 1fr 6em;
+      gap: 10px;
+      align-items: center;
+    }
+    .lever progress {
+      width: 100%;
+      accent-color: #247455;
+    }
   </style>
   <header>
     <nav><strong>Meterline</strong><small id="status"></small></nav>
@@ -357,23 +378,39 @@
         <hr />
         <div class="row">With selected Batch jobs <b id="plan"></b></div>
         <div class="row" id="saving"></div>
+        <div class="row">Annual savings <b id="annual"></b></div>
         <p>
-          Verified Batch rates cover OpenAI and Gemini jobs. Select jobs whose results
-          can wait.
+          Verified Batch rates cover OpenAI and Gemini jobs. Select jobs whose
+          results can wait.
         </p>
         <button id="share">Download anonymous report ↓</button>
         <p style="margin: 12px 0 0; font-size: 12px">
           Includes totals only. Names, descriptions and usage details stay out
           of the file.
         </p>
+        <button id="makeLink">Create shareable workload link</button>
+        <label id="reportLinkBox" hidden
+          >Copy this link to share models, request counts, token volumes and
+          Batch choices.
+          <input id="reportLink" readonly />
+        </label>
       </aside>
     </div>
+    <details open>
+      <summary>Optimization scenarios</summary>
+      <div id="forecast"></div>
+      <p>
+        Try changes on a representative evaluation set before switching. Costs
+        assume the same billed token counts across models. The 20% commitment
+        discount is hypothetical.
+      </p>
+    </details>
     <details>
       <summary>Pricing, assumptions and limits</summary>
       <p>
-        Base-context text rates in USD per million tokens, checked 21
-        Dec 2026. Batch savings apply only to supported models. Confirm that
-        your requests qualify for short-context pricing.
+        Base-context text rates in USD per million tokens, checked 21 Dec 2026.
+        Batch savings apply only to supported models. Confirm that your requests
+        qualify for short-context pricing.
       </p>
       <table>
         <thead>
@@ -422,7 +459,22 @@
     <div id="preview"></div>
     <button id="confirmBtn" hidden>Add reviewed workloads</button>
   </dialog>
+  <main style="padding-top: 0">
+    <details>
+      <summary>Help test Meterline</summary>
+      <p>
+        Do you choose models or manage a paid LLM API bill? We’re looking for
+        three buyers for a 10–15 minute text conversation about how they make
+        cost decisions. Participation is voluntary. Use general workload
+        examples and keep names, contact details, credentials and confidential
+        information private.
+      </p>
+      <a
+        href="https://github.com/peterx8877-debug/meterline/issues/new?template=buyer-feedback.md"
+        >Volunteer through a public GitHub issue</a
+      >
+    </details>
+  </main>
   <script src="cost.js"></script>
   <script src="app.js"></script>
 </html>
-

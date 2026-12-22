@@ -11,3 +11,5 @@
 **Stuck on:** Hosted report storage and a transactional sender require provisioning. Buyer conversations are pending.
 
 **Tomorrow:** Validate task-specific model comparisons and how discounts interact. Recheck the live site after deployment.
+
+Day-one follow-up added a public interview invitation, shareable reports and per-line optimization assumptions. Calculation tests verify that a fully batched request cannot collect the same savings twice through cached input. The independently editable workload shares make the attribution visible in the result.

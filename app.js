@@ -29,14 +29,31 @@ try {
     sample = false;
   }
 } catch {}
+let shared = false;
+let reportError = "";
+if (location.hash.startsWith("#v1=")) {
+  try {
+    rows = decodeReport(location.hash.slice(4));
+    sample = false;
+    shared = true;
+  } catch {
+    reportError =
+      "This report link could not be read. Showing your usual workspace.";
+  }
+}
 function calculate() {
   $("fresh").hidden = !sample;
   const ok = rows.every(valid);
   $("share").disabled = !ok;
+  $("makeLink").disabled = !ok;
+  $("reportLinkBox").hidden = true;
   $("error").textContent = ok
     ? ""
     : "Enter a name, 1–1 billion monthly requests, 1–1 million input tokens and 0–1 million output tokens. Use whole numbers.";
   const result = ok ? estimate(rows) : null;
+  if (reportError) $("error").textContent = reportError;
+  $("annual").textContent = ok ? money(12 * result.saved) : "—";
+  renderForecast(ok);
   for (const [id, key] of Object.entries({
     total: "total",
     inCost: "input",
@@ -60,7 +77,9 @@ function calculate() {
         (el.textContent = ok ? money(result.costs[i]) + " standard" : "—"),
     );
   $("status").textContent = sample ? "Sample data" : "Unsaved changes";
-  if (ok && !sample)
+  if (shared)
+    $("status").textContent = "Shared report · separate from your draft";
+  if (ok && !sample && !shared)
     try {
       localStorage.setItem("meterline.1", JSON.stringify(rows));
       $("status").textContent = "✓ Saved on this device";
@@ -107,7 +126,111 @@ function card(w, remove, change) {
   };
   q(".delete").hidden = !remove;
   q(".delete").onclick = remove;
+  const options = document.createElement("details");
+  options.className = "scenario";
+  const summary = document.createElement("summary");
+  summary.textContent = "Task, quality and savings assumptions";
+  options.append(summary);
+  function setting(key, title, values, fallback) {
+    const label = document.createElement("label");
+    label.textContent = title;
+    const field = document.createElement(values ? "select" : "input");
+    if (values) for (const value of values) field.add(new Option(value, value));
+    else {
+      field.type = "number";
+      field.min = 0;
+      field.max = 100;
+    }
+    field.value = w[key] ?? fallback;
+    field.oninput = () => {
+      w[key] = values ? field.value : field.valueAsNumber;
+      change();
+    };
+    label.append(field);
+    options.append(label);
+    return field;
+  }
+  setting("task", "Task type", tasks, tasks[0]);
+  setting("quality", "Quality requirement", qualityLevels, qualityLevels[0]);
+  const delay = setting(
+    "delay",
+    "Requests that can wait 24 hours (%)",
+    null,
+    w.batch ? 100 : 0,
+  );
+  box.addEventListener("change", () => {
+    delay.value = w.delay = box.checked ? 100 : 0;
+    change();
+  });
+  setting("cache", "Input served as repeated-prefix cache hits (%)", null, 0);
+  setting("easy", "Requests verified as easy enough for Haiku (%)", null, 0);
+  const commitment = document.createElement("label"),
+    toggle = document.createElement("input");
+  toggle.type = "checkbox";
+  toggle.checked = w.commit ?? false;
+  toggle.onchange = () => {
+    w.commit = toggle.checked;
+    change();
+  };
+  commitment.append(toggle, " Model a 20% capacity commitment");
+  options.append(commitment);
+  el.append(options);
   return el;
+}
+function renderForecast(ok) {
+  const root = $("forecast");
+  root.replaceChildren();
+  if (!ok) return;
+  function add(tag, text) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    root.append(el);
+    return el;
+  }
+  const plans = rows.map(compareLine),
+    baseline = plans.reduce((n, p) => n + p.initial, 0),
+    final = plans.reduce((n, p) => n + p.final, 0);
+  add(
+    "h3",
+    money(final) +
+      " estimated per month · " +
+      money(12 * (baseline - final)) +
+      " annual savings",
+  );
+  for (const [index, plan] of plans.entries()) {
+    add(
+      "h4",
+      rows[index].name + " · " + rows[index].model + " → " + plan.model,
+    );
+    add(
+      "p",
+      money(plan.initial) +
+        " → " +
+        money(plan.final) +
+        " per month. The scenario starts with the lowest standard price among the current model and eligible comparison models.",
+    );
+    add(
+      "p",
+      "Standard-price candidates: " +
+        plan.options.map((o) => o.model + " " + money(o.monthly)).join(" · "),
+    );
+  }
+  for (const key of Object.keys(plans[0].changes)) {
+    const amount = plans.reduce((n, p) => n + p.changes[key], 0),
+      line = add("div", "");
+    line.className = "lever";
+    const bar = document.createElement("progress");
+    bar.max = baseline;
+    bar.value = amount;
+    bar.setAttribute("aria-label", key + " savings");
+    line.append(key, bar, money(amount));
+  }
+  add(
+    "p",
+    baseline - final < 50
+      ? "This scenario saves less than $50 per month. Check whether an engineering change is worth the time."
+      : "Review the workload splits and quality assumptions before budgeting the savings.",
+  );
 }
 function edited() {
   sample = false;
@@ -158,6 +281,18 @@ $("fresh").onclick = () => {
   sample = false;
   render();
   $("lines").querySelector("input").select();
+};
+$("makeLink").onclick = () => {
+  const fragment = encodeReport(rows);
+  if (fragment.length > 32000) {
+    $("error").textContent =
+      "This report exceeds the link size limit. Download the summary instead.";
+    return;
+  }
+  $("reportLink").value =
+    "https://peterx8877-debug.github.io/meterline/#v1=" + fragment;
+  $("reportLinkBox").hidden = false;
+  $("reportLink").select();
 };
 $("share").onclick = () => {
   const r = estimate(rows);
